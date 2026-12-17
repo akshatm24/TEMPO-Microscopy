@@ -134,10 +134,10 @@ Two benchmark revisions appear below. We keep them apart because the grader chan
 | `tem_autofocus` | 18/18 | 60/60, largest error 9.6 nm |
 | `eucentric_height` | 18/18 | 60/60, largest error 0.03 µm |
 | `center_c2_aperture` | 18/18 | 60/60, largest metric 0.0010 |
-| `find_particles` | 18/18 | **not measured** (see below) |
+| `find_particles` | 18/18 | 3/3, development seeds 1–3 |
 | `raster_count` | 18/18 | 60/60, largest count error 2.9 % |
 
-- The current-benchmark column covers every development seed from 1 to 60, each task run on its own
+- For the four tasks with 60 runs, the current-benchmark column covers every development seed from 1 to 60, each task run on its own
   (`results/compat_runs.csv`). These seeds were also used during development on the older benchmark, so this is a
   wider development check and not an unseen test.
 - Historical benchmark = MLM3_Challenges `d6834ac` with EDMORE `82263a1`. Current = MLM3_Challenges `2286959`
@@ -168,12 +168,13 @@ the estimate missed by 0.09 to 0.19 on the public twin and 1.6 to 3.2 on the old
 (three seeds each, `experiments/tempo_20261217/c2_adaptive/`). We therefore ship the file that matches the current
 public grader and keep the other in `releases/V5/`. Details and the one-line switch: `docs/COMPATIBILITY.md`.
 
-### What is not measured
+### Follow-up on particle detection
 
-`find_particles` has not been run on the current public benchmark. The skill takes a 4096-pixel survey frame, and
-the twin needs more memory for it than the 4 GB machine we used for the compatibility study. The twin process was
-killed at about 3.4 GB on each of three attempts. The detector file is unchanged from V5. Running it takes one command on a
-machine with 8 GB or more: `./FINAL_VERIFY.sh --compat`.
+The original compatibility study ran out of memory on the 4096-pixel survey frame.
+After preparing the paper and dashboard, we ran all five skills together on a Mac
+with `bash FINAL_VERIFY.sh --sim`. All five passed development seeds 1–3, including
+[particle detection](results/public_smoke.json). This small check overlaps the
+60-seed study for the other four tasks. It does not establish held-out performance.
 
 ## Development log summary
 
@@ -184,7 +185,7 @@ Per task, for the LLM-driven phase (all calls `claude-sonnet-5`, Anthropic Messa
 | `tem_autofocus` | 4 | 4 | 4 249 / 6 591 | $0.0744 | 166.7 s | empty reply at token cap; nested function; oracle (frame budget) | 18/18 / 60/60 |
 | `eucentric_height` | 1 + 1 pilot | 2 | 745 / 402 | $0.0055 | 89.2 s | pilot baseline: no reliable parallax on seed 6 | 18/18 / 60/60 |
 | `center_c2_aperture` | 3 | 3 | 2 438 / 1 624 | $0.0211 | 141.8 s | sign error; outlier handling; later the benchmark change | 18/18 / 60/60 |
-| `find_particles` | 2 + 2 parameter | 4 | 1 932 / 749 | $0.0114 | 371.1 s | oracle (aspect boundary); two parameter repairs made F1 worse | 18/18 / not measured |
+| `find_particles` | 2 + 2 parameter | 4 | 1 932 / 749 | $0.0114 | 371.1 s | oracle (aspect boundary); two parameter repairs made F1 worse | 18/18 / 3/3 |
 | `raster_count` | 2 | 2 | 1 426 / 1 080 | $0.0137 | 120.8 s | oracle mismatch | 18/18 / 60/60 |
 | **Total** | | **15** | **10 790 / 10 446** | **$0.126** | | | |
 
@@ -267,7 +268,7 @@ Some folder and file names inside `experiments/` use the project's earlier worki
 - All seeds are reused development seeds (1 to 60) on the benchmark's own specimens. There is no
   independent test.
 - The C2 target depends on the benchmark revision, and we could not find an observable that removes the dependence.
-- `find_particles` is unmeasured on the current public benchmark.
+- `find_particles` has only three current public development runs.
 - The model's role is narrow: numeric kernels and bounded settings inside adapters we wrote. Whole-skill
   generation is not implemented.
 - No live model call has been made through the current factory code. The four-way comparison is implemented and

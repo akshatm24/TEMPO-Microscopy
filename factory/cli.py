@@ -138,7 +138,8 @@ def cmd_run(a):
 
 
 def cmd_replay(a):
-    out = ROOT / "results" / "replay_report.json"
+    out = ROOT / "runs" / "replay_report.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
     rep = replay.report(tasks=[a.task] if a.task else None, out=out)
     print(rep["note"], "\n")
     for c in rep["static_checks"]:
